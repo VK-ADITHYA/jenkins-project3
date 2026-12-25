@@ -1,0 +1,70 @@
+
+pipeline {
+
+    agent any
+
+    stages {
+
+        stage('Checkout') {
+            steps {
+                echo 'Checking code'
+                git branch: 'master',
+                    url: 'YOUR_DOTNET_GITHUB_REPOSITORY_URL'
+            }
+        }
+
+        stage('Build') {
+            steps {
+                echo 'Building code'
+                sh 'dotnet restore'
+                sh 'dotnet build --configuration Release'
+            }
+        }
+
+        stage('Test') {
+            steps {
+                echo 'Testing code'
+                sh 'dotnet test --configuration Release'
+            }
+        }
+
+        stage('Publish Artifacts') {
+            steps {
+                echo 'Publishing application'
+
+                sh '''
+                    dotnet publish -c Release -o publish
+                '''
+
+                archiveArtifacts artifacts: 'publish/**'
+            }
+        }
+
+        stage('Deploy to DEV') {
+            steps {
+                echo 'Deploying to DEV'
+
+                sh '''
+                    mkdir -p dev
+                    cp -r publish/* dev/
+
+                    pkill -f 'DotNetHelloWorld.dll' || true
+
+                    nohup dotnet dev/DotNetHelloWorld.dll \
+                    --urls http://0.0.0.0:8081 \
+                    > dev/app.log 2>&1 &
+                '''
+            }
+        }
+    }
+
+    post {
+        success {
+            echo 'CI/CD Pipeline completed successfully!'
+        }
+
+        failure {
+            echo 'CI/CD Pipeline failed!'
+        }
+    }
+}
