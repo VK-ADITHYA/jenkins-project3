@@ -54,9 +54,9 @@ pipeline {
 
                     pkill -f '[D]otNetHelloWorld.dll' || true
 
-                    nohup dotnet dev/DotNetHelloWorld.dll \
+                    JENKINS_NODE_COOKIE=dontKillMe nohup dotnet dev/DotNetHelloWorld.dll \
                     --urls http://0.0.0.0:8081 \
-                    > dev/app.log 2>&1 &
+                    > dev/app.log 2>&1 < /dev/null &
                 '''
             }
         }
