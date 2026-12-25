@@ -3,13 +3,17 @@ pipeline {
 
     agent any
 
+    tools {
+        dotnetsdk 'DotNet-10'
+    }
+
     stages {
 
         stage('Checkout') {
             steps {
                 echo 'Checking code'
                 git branch: 'master',
-                    url: 'YOUR_DOTNET_GITHUB_REPOSITORY_URL'
+                    url: 'https://github.com/VK-ADITHYA/jenkins-project3'
             }
         }
 
@@ -48,7 +52,7 @@ pipeline {
                     mkdir -p dev
                     cp -r publish/* dev/
 
-                    pkill -f 'DotNetHelloWorld.dll' || true
+                    pkill -f '[D]otNetHelloWorld.dll' || true
 
                     nohup dotnet dev/DotNetHelloWorld.dll \
                     --urls http://0.0.0.0:8081 \
